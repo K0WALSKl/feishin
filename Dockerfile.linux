@@ -1,0 +1,19 @@
+# Builds the Linux desktop packages (AppImage + tar.xz) and exports them to the host.
+#   docker build -f Dockerfile.linux --output type=local,dest=./dist-linux .
+# Type-check and lint only:
+#   docker build -f Dockerfile.linux --target check .
+FROM node:23-bookworm AS deps
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@11.5.2 --activate
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY . .
+
+FROM deps AS check
+RUN pnpm run typecheck && pnpm run lint-code && pnpm run lint-styles
+
+FROM deps AS build
+RUN pnpm run build && pnpm exec electron-builder --linux AppImage tar.xz --publish never
+
+FROM scratch
+COPY --from=build /app/dist/*.AppImage /app/dist/*.tar.xz /
