@@ -2,6 +2,10 @@
 
 This is a vibecoded fork. This version only adds an offline mode feature that looks like the one we can find in Spotify (download a playlist so we can read it while being offline).
 
+To update after a rebuild:
+docker build -f Dockerfile.linux --output type=local,dest=./dist-linux .
+cp dist-linux/Feishin-linux-x86_64.AppImage ~/Applications/Feishin.AppImage
+
 <details>
 <summary>Original README</summary>
 

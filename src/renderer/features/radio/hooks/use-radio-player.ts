@@ -257,9 +257,9 @@ export const useRadioMetadata = () => {
                     // Parse ICY metadata - typically in format "Artist - Title" or just "Title"
                     let streamTitle: null | string = null;
 
-                    if (stats.StreamTitle) {
+                    if (stats?.StreamTitle) {
                         streamTitle = stats.StreamTitle;
-                    } else if (stats.icy?.StreamTitle) {
+                    } else if (stats?.icy?.StreamTitle) {
                         streamTitle = stats.icy.StreamTitle;
                     }
 

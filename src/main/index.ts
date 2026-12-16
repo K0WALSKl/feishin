@@ -1204,9 +1204,17 @@ if (!singleInstance) {
             );
 
             session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+                // The web player loads audio with crossOrigin="anonymous" (needed for WebAudio),
+                // so streams without CORS headers, like most internet radio stations, get blocked.
+                const needsCors =
+                    details.resourceType === 'media' &&
+                    !Object.keys(details.responseHeaders ?? {}).some(
+                        (h) => h.toLowerCase() === 'access-control-allow-origin',
+                    );
                 callback({
                     responseHeaders: {
                         ...details.responseHeaders,
+                        ...(needsCors && { 'Access-Control-Allow-Origin': ['*'] }),
                         'Content-Security-Policy': [
                             "script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' https://umami.jeffvli.org; style-src 'self' 'unsafe-inline'; media-src 'self' http: https: data: blob:; img-src 'self' http: https: data: blob:; connect-src 'self' http: https: ws: wss:; default-src 'self';",
                         ],

@@ -93,7 +93,10 @@ export const WebPlayerEngine = (props: WebPlayerEngineProps) => {
 
         const loadReactPlayer = async () => {
             try {
-                const module = await import('react-player');
+                const [module, hls] = await Promise.all([import('react-player'), import('hls.js')]);
+                // ReactPlayer otherwise loads hls.js from a CDN for .m3u8 streams (radio),
+                // which the desktop app's CSP blocks. It reuses window.Hls when present.
+                (window as any).Hls ??= hls.default;
                 if (isMounted) {
                     setReactPlayerComponent(() => module.default);
                     setIsLoading(false);
