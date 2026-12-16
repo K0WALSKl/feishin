@@ -42,6 +42,7 @@ import {
     DEFAULT_WINDOW_BOUNDS,
     resolveWindowBounds,
 } from '/@/main/utils/window-bounds';
+import { OFFLINE_SCHEME } from '/@/shared/types/offline-types';
 import { PlayerRepeat, PlayerStatus, PlayerType, TitleTheme } from '/@/shared/types/types';
 
 const ALPHA_UPDATER_CONFIG: {
@@ -343,6 +344,10 @@ function createGithubUpdaterInstance(
 
 protocol.registerSchemesAsPrivileged([
     { privileges: { bypassCSP: true, corsEnabled: true }, scheme: 'feishin' },
+    {
+        privileges: { bypassCSP: true, corsEnabled: true, stream: true, supportFetchAPI: true },
+        scheme: OFFLINE_SCHEME,
+    },
 ]);
 
 process.on('uncaughtException', (error: any) => {

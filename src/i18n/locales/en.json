@@ -741,7 +741,8 @@
             "search": "Search",
             "settings": "Settings",
             "shared": "Shared Playlists",
-            "tracks": "Tracks"
+            "tracks": "Tracks",
+            "offline": "Offline"
         },
         "trackList": {
             "artistTracks": "Tracks by {{artist}}",
@@ -1653,6 +1654,29 @@
                 "d": "D",
                 "z": "Z"
             }
+        }
+    },
+    "offline": {
+        "available": "Available offline",
+        "backOnline": "Server reachable again, back online",
+        "downloading": "Downloading {{done}} / {{total}}",
+        "empty": "Nothing downloaded yet. Right-click a playlist, album or song and choose \"Make available offline\".",
+        "finished": "\"{{name}}\" is available offline",
+        "goToLibrary": "Go to offline library",
+        "makeAvailable": "Make available offline",
+        "modeEnabled": "Server unreachable. Offline mode: your downloaded playlists are still available.",
+        "partial": "\"{{name}}\" saved, but {{failed}} song(s) failed to download",
+        "remove": "Remove from offline",
+        "removed": "\"{{name}}\" removed from offline",
+        "started": "Downloading {{count}} song(s) from \"{{name}}\"...",
+        "synced": "\"{{name}}\" synced: {{added}} added, {{removed}} removed",
+        "syncing": "Syncing for offline...",
+        "title": "Offline",
+        "tracks": "{{count}} / {{total}} tracks",
+        "type": {
+            "album": "Album",
+            "playlist": "Playlist",
+            "song": "Song"
         }
     }
 }

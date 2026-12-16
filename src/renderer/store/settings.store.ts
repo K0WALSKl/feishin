@@ -1238,6 +1238,12 @@ export const sidebarItems: SidebarItemType[] = [
         route: AppRoute.RADIO,
     },
     {
+        disabled: false,
+        id: 'Offline',
+        label: i18n.t('page.sidebar.offline'),
+        route: AppRoute.OFFLINE,
+    },
+    {
         disabled: true,
         id: 'Settings',
         label: i18n.t('page.sidebar.settings'),
@@ -2933,10 +2939,19 @@ export const useSettingsStore = createWithEqualityFn<SettingsSlice>()(
                     });
                 }
 
+                if (version < 35) {
+                    state.general.sidebarItems.push({
+                        disabled: false,
+                        id: 'Offline',
+                        label: i18n.t('page.sidebar.offline'),
+                        route: AppRoute.OFFLINE,
+                    });
+                }
+
                 return persistedState;
             },
             name: 'store_settings',
-            version: 34,
+            version: 35,
         },
     ),
 );

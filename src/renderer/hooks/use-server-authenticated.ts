@@ -5,10 +5,16 @@ import isEqual from 'lodash/isEqual';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
+import i18n from '/@/i18n/i18n';
 import { api } from '/@/renderer/api';
 import { controller } from '/@/renderer/api/controller';
 import { AppRoute } from '/@/renderer/router/routes';
 import { getServerById, useAuthStoreActions, useCurrentServerId } from '/@/renderer/store';
+import {
+    hasOfflineCollections,
+    offlineReady,
+    setOfflineMode,
+} from '/@/renderer/store/offline.store';
 import { logger } from '/@/renderer/utils/logger';
 import { toast } from '/@/shared/components/toast/toast';
 import { AuthState } from '/@/shared/types/types';
@@ -290,6 +296,15 @@ export const useServerAuthenticated = () => {
                         serverName: serverWithAuth.name,
                         serverType: serverWithAuth.type,
                     });
+
+                    // With offline content saved, open the app in offline mode instead of blocking it
+                    await offlineReady;
+                    if (hasOfflineCollections(serverWithAuth.id)) {
+                        setOfflineMode(true);
+                        toast.info({ message: i18n.t('offline.modeEnabled') });
+                        setReady(AuthState.VALID);
+                        return;
+                    }
 
                     // Don't clear credentials on network failure - preserve them for when network returns
                     setReady(AuthState.INVALID);

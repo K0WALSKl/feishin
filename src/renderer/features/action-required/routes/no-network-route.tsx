@@ -1,3 +1,4 @@
+import isElectron from 'is-electron';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
@@ -41,6 +42,15 @@ const NoNetworkRoute = () => {
                     >
                         {t('common.retry')}
                     </Button>
+                    {isElectron() && (
+                        <Button
+                            leftSection={<Icon icon="cache" />}
+                            onClick={() => navigate(AppRoute.OFFLINE)}
+                            variant="default"
+                        >
+                            {t('offline.goToLibrary')}
+                        </Button>
+                    )}
                 </Stack>
             </Center>
         </AnimatedPage>

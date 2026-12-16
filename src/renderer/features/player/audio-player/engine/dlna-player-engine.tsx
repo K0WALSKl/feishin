@@ -401,6 +401,7 @@ export const DlnaPlayerEngine = (props: DlnaPlayerEngineProps) => {
                         itemType: LibraryItem.ALBUM,
                         size: 600,
                     },
+                    skipOffline: true,
                 }) || undefined;
         } catch {
             // Ignore image URL errors
@@ -472,6 +473,7 @@ export const DlnaPlayerEngine = (props: DlnaPlayerEngineProps) => {
                                     itemType: LibraryItem.ALBUM,
                                     size: 600,
                                 },
+                                skipOffline: true,
                             }) || undefined;
                     } catch {
                         // Ignore image URL errors
@@ -533,6 +535,7 @@ export const DlnaPlayerEngine = (props: DlnaPlayerEngineProps) => {
                             itemType: LibraryItem.ALBUM,
                             size: 600,
                         },
+                        skipOffline: true,
                     }) || undefined;
             } catch {
                 // Ignore image URL errors

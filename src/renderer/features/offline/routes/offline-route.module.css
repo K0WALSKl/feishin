@@ -1,0 +1,27 @@
+.cover {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    background: var(--theme-colors-surface);
+    border-radius: 4px;
+}
+
+.row {
+    padding: var(--theme-spacing-sm);
+    border-radius: 6px;
+}
+
+.row:hover {
+    background: var(--theme-colors-surface);
+}
+
+.song {
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.song:hover {
+    background: var(--theme-colors-surface);
+}

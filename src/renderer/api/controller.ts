@@ -1,9 +1,15 @@
 import i18n from '/@/i18n/i18n';
 import { JellyfinController } from '/@/renderer/api/jellyfin/jellyfin-controller';
 import { NavidromeController } from '/@/renderer/api/navidrome/navidrome-controller';
+import {
+    notifyPlaylistSongs,
+    offlineFallback,
+    withOfflineFallback,
+} from '/@/renderer/api/offline-fallback';
 import { SubsonicController } from '/@/renderer/api/subsonic/subsonic-controller';
 import { mergeMusicFolderId } from '/@/renderer/api/utils-music-folder';
 import { getServerById, useAuthStore, useSettingsStore } from '/@/renderer/store';
+import { getOfflineImageUrl } from '/@/renderer/store/offline.store';
 import { logger } from '/@/renderer/utils/logger';
 import { toast } from '/@/shared/components/toast/toast';
 import {
@@ -581,6 +587,12 @@ export const controller = {
             return null;
         }
 
+        const offlineUrl =
+            !args.baseUrl && !args.skipOffline && getOfflineImageUrl(server.id, args.query.id);
+        if (offlineUrl) {
+            return { cacheKey: offlineUrl, url: offlineUrl };
+        }
+
         return (
             apiController(
                 'getImageRequest',
@@ -598,6 +610,12 @@ export const controller = {
 
         if (!server) {
             return null;
+        }
+
+        const offlineUrl =
+            !args.baseUrl && !args.skipOffline && getOfflineImageUrl(server.id, args.query.id);
+        if (offlineUrl) {
+            return offlineUrl;
         }
 
         return (
@@ -654,10 +672,14 @@ export const controller = {
             throw new Error(`${i18n.t('error.apiRouteError')}: getPlaylistDetail`);
         }
 
-        return apiController(
-            'getPlaylistDetail',
-            server.type,
-        )?.(addContext({ ...args, apiClientProps: { ...args.apiClientProps, server } }));
+        return withOfflineFallback(
+            async () =>
+                apiController(
+                    'getPlaylistDetail',
+                    server.type,
+                )?.(addContext({ ...args, apiClientProps: { ...args.apiClientProps, server } })),
+            () => offlineFallback.getPlaylistDetail(args.apiClientProps.serverId, args.query.id),
+        );
     },
     getPlaylistList(args) {
         const server = getServerById(args.apiClientProps.serverId);
@@ -666,10 +688,14 @@ export const controller = {
             throw new Error(`${i18n.t('error.apiRouteError')}: getPlaylistList`);
         }
 
-        return apiController(
-            'getPlaylistList',
-            server.type,
-        )?.(addContext({ ...args, apiClientProps: { ...args.apiClientProps, server } }));
+        return withOfflineFallback(
+            async () =>
+                apiController(
+                    'getPlaylistList',
+                    server.type,
+                )?.(addContext({ ...args, apiClientProps: { ...args.apiClientProps, server } })),
+            () => offlineFallback.getPlaylistList(args.apiClientProps.serverId),
+        );
     },
     getPlaylistListCount(args) {
         const server = getServerById(args.apiClientProps.serverId);
@@ -678,10 +704,14 @@ export const controller = {
             throw new Error(`${i18n.t('error.apiRouteError')}: getPlaylistListCount`);
         }
 
-        return apiController(
-            'getPlaylistListCount',
-            server.type,
-        )?.(addContext({ ...args, apiClientProps: { ...args.apiClientProps, server } }));
+        return withOfflineFallback(
+            async () =>
+                apiController(
+                    'getPlaylistListCount',
+                    server.type,
+                )?.(addContext({ ...args, apiClientProps: { ...args.apiClientProps, server } })),
+            () => offlineFallback.getPlaylistListCount(args.apiClientProps.serverId),
+        );
     },
     getPlaylistSongIds(args) {
         const server = getServerById(args.apiClientProps.serverId);
@@ -702,10 +732,17 @@ export const controller = {
             throw new Error(`${i18n.t('error.apiRouteError')}: getPlaylistSongList`);
         }
 
-        return apiController(
-            'getPlaylistSongList',
-            server.type,
-        )?.(addContext({ ...args, apiClientProps: { ...args.apiClientProps, server } }));
+        return withOfflineFallback(
+            async () => {
+                const result = await apiController(
+                    'getPlaylistSongList',
+                    server.type,
+                )?.(addContext({ ...args, apiClientProps: { ...args.apiClientProps, server } }));
+                notifyPlaylistSongs(server.id, args.query.id, result);
+                return result;
+            },
+            () => offlineFallback.getPlaylistSongList(args.apiClientProps.serverId, args.query.id),
+        );
     },
     getPlayQueue(args) {
         const server = getServerById(args.apiClientProps.serverId);

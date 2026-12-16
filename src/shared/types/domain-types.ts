@@ -1702,6 +1702,8 @@ export type GetQueueResponse = {
 export type ImageArgs = BaseEndpointArgs & {
     baseUrl?: string;
     query: ImageQuery;
+    // URL is handed to another device (e.g. DLNA): never use the local offline copy
+    skipOffline?: boolean;
 };
 
 export type ImageQuery = {

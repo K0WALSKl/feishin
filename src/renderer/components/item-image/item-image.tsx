@@ -12,6 +12,7 @@ import {
     useImageRes,
     useSettingsStore,
 } from '/@/renderer/store';
+import { getOfflineImageUrl, useOfflineStore } from '/@/renderer/store/offline.store';
 import { BaseImage, ImageProps } from '/@/shared/components/image/image';
 import { useImageHashUrl } from '/@/shared/hooks/use-image-hash-url';
 import { ExplicitStatus, ImageRequest, LibraryItem } from '/@/shared/types/domain-types';
@@ -107,7 +108,16 @@ export const useItemImageUrl = (args: UseItemImageUrlProps) => {
     const imageRes = useImageRes();
     const sizeByType: number | undefined = type ? imageRes[type] : undefined;
 
+    // Subscribes so images switch to the local copy as soon as it is saved
+    const offlineUrl = useOfflineStore(() =>
+        useRemoteUrl ? undefined : getOfflineImageUrl(args.serverId || serverId, id),
+    );
+
     return useMemo(() => {
+        if (offlineUrl) {
+            return offlineUrl;
+        }
+
         if (imageUrl) {
             return imageUrl;
         }
@@ -131,7 +141,17 @@ export const useItemImageUrl = (args: UseItemImageUrlProps) => {
                 query: { id, itemType, size: size ?? sizeByType },
             }) || undefined
         );
-    }, [args.serverId, id, imageUrl, itemType, serverId, size, sizeByType, useRemoteUrl]);
+    }, [
+        args.serverId,
+        id,
+        imageUrl,
+        itemType,
+        offlineUrl,
+        serverId,
+        size,
+        sizeByType,
+        useRemoteUrl,
+    ]);
 };
 
 export const useItemImageRequest = (args: UseItemImageUrlProps) => {
@@ -141,7 +161,16 @@ export const useItemImageRequest = (args: UseItemImageUrlProps) => {
     const imageRes = useImageRes();
     const sizeByType: number | undefined = type ? imageRes[type] : undefined;
 
+    // Subscribes so images switch to the local copy as soon as it is saved
+    const offlineUrl = useOfflineStore(() =>
+        useRemoteUrl ? undefined : getOfflineImageUrl(args.serverId || serverId, id),
+    );
+
     return useMemo(() => {
+        if (offlineUrl) {
+            return { cacheKey: offlineUrl, url: offlineUrl } satisfies ImageRequest;
+        }
+
         if (imageUrl) {
             return {
                 cacheKey: imageUrl,
@@ -168,7 +197,17 @@ export const useItemImageRequest = (args: UseItemImageUrlProps) => {
                 query: { id, itemType, size: size ?? sizeByType },
             }) || undefined
         );
-    }, [args.serverId, id, imageUrl, itemType, serverId, size, sizeByType, useRemoteUrl]);
+    }, [
+        args.serverId,
+        id,
+        imageUrl,
+        itemType,
+        offlineUrl,
+        serverId,
+        size,
+        sizeByType,
+        useRemoteUrl,
+    ]);
 };
 
 export function getItemImageRequest(args: UseItemImageUrlProps) {
@@ -179,6 +218,11 @@ export function getItemImageRequest(args: UseItemImageUrlProps) {
 
     const imageRes = useSettingsStore.getState().general.imageRes;
     const sizeByType: number | undefined = type ? imageRes[type] : undefined;
+
+    const offlineUrl = !useRemoteUrl && getOfflineImageUrl(serverId, id || undefined);
+    if (offlineUrl) {
+        return { cacheKey: offlineUrl, url: offlineUrl } satisfies ImageRequest;
+    }
 
     if (imageUrl) {
         return {
@@ -215,6 +259,11 @@ export function getItemImageUrl(args: UseItemImageUrlProps) {
 
     const imageRes = useSettingsStore.getState().general.imageRes;
     const sizeByType: number | undefined = type ? imageRes[type] : undefined;
+
+    const offlineUrl = !useRemoteUrl && getOfflineImageUrl(serverId, id || undefined);
+    if (offlineUrl) {
+        return offlineUrl;
+    }
 
     if (imageUrl) {
         return imageUrl;

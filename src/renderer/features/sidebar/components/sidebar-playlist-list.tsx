@@ -13,6 +13,7 @@ import { queryKeys } from '/@/renderer/api/query-keys';
 import { ItemImage, useItemImageUrl } from '/@/renderer/components/item-image/item-image';
 import imageColumnStyles from '/@/renderer/components/item-list/item-table-list/columns/image-column.module.css';
 import { ContextMenuController } from '/@/renderer/features/context-menu/context-menu-controller';
+import { OfflineBadge } from '/@/renderer/features/offline/components/offline-badge';
 import { usePlayer } from '/@/renderer/features/player/context/player-context';
 import { playlistsQueries } from '/@/renderer/features/playlists/api/playlists-api';
 import { openCreatePlaylistModal } from '/@/renderer/features/playlists/components/create-playlist-form';
@@ -353,6 +354,7 @@ export const PlaylistRowButton = memo(
                         >
                             {name}
                         </Text>
+                        <OfflineBadge id={item.id} serverId={serverId} type="playlist" />
                         {isHovered && (
                             <ItemRowPlayControls
                                 className={clsx(styles.controls, styles.controlsCompact)}
@@ -383,6 +385,11 @@ export const PlaylistRowButton = memo(
                                     {name}
                                 </Text>
                                 <div className={styles.metadataGroup}>
+                                    <OfflineBadge
+                                        id={item.id}
+                                        serverId={serverId}
+                                        type="playlist"
+                                    />
                                     <div
                                         className={clsx(
                                             styles.metadataGroupItem,

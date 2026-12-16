@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 
 import { api } from '/@/renderer/api';
 import { TranscodingConfig } from '/@/renderer/store';
+import { getOfflineSongUrl, offlineReady, useIsSongOffline } from '/@/renderer/store/offline.store';
 import { QueueSong } from '/@/shared/types/domain-types';
 
 export function useSongUrl(
@@ -11,12 +12,13 @@ export function useSongUrl(
     transcode: Partial<TranscodingConfig>,
 ): string | undefined {
     const prior = useRef(['', '']);
+    const isOffline = useIsSongOffline(song);
     const shouldReusePrior = Boolean(
         song?._serverId && current && prior.current[0] === song._uniqueId && prior.current[1],
     );
 
     const { data: queryStreamUrl } = useQuery({
-        enabled: Boolean(song?._serverId) && !shouldReusePrior,
+        enabled: Boolean(song?._serverId) && !shouldReusePrior && !isOffline,
         queryFn: () =>
             api.controller.getStreamUrl({
                 apiClientProps: { serverId: song!._serverId },
@@ -60,6 +62,8 @@ export function useSongUrl(
         }
     }, [song?._serverId]);
 
+    if (isOffline) return getOfflineSongUrl(song, false);
+
     return shouldReusePrior ? prior.current[1] : queryStreamUrl;
 }
 
@@ -87,4 +91,10 @@ export const getSongUrl = async (
     });
 
     return url;
+};
+
+// mpv plays downloaded songs straight from disk.
+export const getMpvSongUrl = async (song: QueueSong, transcode: Partial<TranscodingConfig>) => {
+    await offlineReady;
+    return getOfflineSongUrl(song, true) ?? getSongUrl(song, transcode, true);
 };

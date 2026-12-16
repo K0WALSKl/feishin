@@ -6,6 +6,7 @@ import { useLocation, useParams } from 'react-router';
 import { useItemImageUrl } from '/@/renderer/components/item-image/item-image';
 import { PageHeader } from '/@/renderer/components/page-header/page-header';
 import { useListContext } from '/@/renderer/context/list-context';
+import { OfflineBadge } from '/@/renderer/features/offline/components/offline-badge';
 import { usePlayer } from '/@/renderer/features/player/context/player-context';
 import { playlistsQueries } from '/@/renderer/features/playlists/api/playlists-api';
 import { PlaylistDetailSongListHeaderFilters } from '/@/renderer/features/playlists/components/playlist-detail-song-list-header-filters';
@@ -174,6 +175,7 @@ export const PlaylistDetailSongListHeader = ({
                             songs={listData as Song[]}
                         />
                         <LibraryHeaderBar.Title>{playlistDisplayName}</LibraryHeaderBar.Title>
+                        <OfflineBadge id={playlistId} serverId={server?.id} type="playlist" />
                         {isSmartPlaylist && (
                             <LibraryHeaderBar.Badge>
                                 {t('entity.smartPlaylist')}
@@ -239,6 +241,12 @@ export const PlaylistDetailSongListHeader = ({
                         <LibraryHeaderMenu
                             onPlay={(type) => handlePlay(type)}
                             onShuffle={() => handlePlay(Play.SHUFFLE)}
+                        />
+                        <OfflineBadge
+                            id={playlistId}
+                            serverId={server?.id}
+                            type="playlist"
+                            withLabel
                         />
                     </Stack>
                 </LibraryHeader>
