@@ -1,3 +1,10 @@
+# Disclaimer
+
+This is a vibecoded fork. This version only adds an offline mode feature that looks like the one we can find in Spotify (download a playlist so we can read it while being offline).
+
+<details>
+<summary>Original README</summary>
+
 <img src="assets/icons/icon.png" alt="logo" title="feishin" align="right" height="60px" width="60px" />
 
 # Feishin
@@ -225,3 +232,4 @@ This project uses [Weblate](https://hosted.weblate.org/projects/feishin/) for tr
 ## License
 
 [GNU General Public License v3.0 ©](https://github.com/jeffvli/feishin/blob/dev/LICENSE)
+</details>
