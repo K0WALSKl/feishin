@@ -1,6 +1,7 @@
 import './autodiscover';
 import './dlna';
 import './custom-themes';
+import './importer';
 import './lyrics';
 import './offline';
 import './player';

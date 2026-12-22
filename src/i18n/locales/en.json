@@ -982,6 +982,9 @@
         "exportImportSettings_offendingKeyError": "\"{{offendingKey}}\" is incorrect - {{reason}}",
         "externalLinks_description": "Enables showing external links (Last.fm, MusicBrainz) on artist/album pages",
         "externalLinks": "Show external links",
+        "importerUrl_description": "Address of your importer page (https). Adds \"Search Online\" to the menu (Alt+O) and \"Find better version\" to songs. Empty: hidden",
+        "importerUrl_error": "Must be an https:// address",
+        "importerUrl": "Importer address",
         "followCurrentSong_description": "Automatically scroll the play queue to the current playing song",
         "followCurrentSong": "Follow current song",
         "followLyric_description": "Scroll the lyric to the current playing position",
@@ -1655,6 +1658,13 @@
                 "z": "Z"
             }
         }
+    },
+    "importer": {
+        "alreadyTagged": "Already waiting for a better version",
+        "findBetter": "Find better version",
+        "searchOnline": "Search Online",
+        "tagged_one": "Looking for a better version of {{count}} song",
+        "tagged_other": "Looking for a better version of {{count}} songs"
     },
     "offline": {
         "available": "Available offline",

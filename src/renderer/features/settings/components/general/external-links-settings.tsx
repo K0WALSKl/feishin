@@ -1,4 +1,5 @@
-import { memo } from 'react';
+import isElectron from 'is-electron';
+import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -7,13 +8,35 @@ import {
 } from '/@/renderer/features/settings/components/settings-section';
 import { useGeneralSettings, useSettingsStoreActions } from '/@/renderer/store/settings.store';
 import { Switch } from '/@/shared/components/switch/switch';
+import { TextInput } from '/@/shared/components/text-input/text-input';
+import { parseImporterUrl } from '/@/shared/types/importer-types';
 
 export const ExternalLinksSettings = memo(() => {
     const { t } = useTranslation();
     const settings = useGeneralSettings();
     const { setSettings } = useSettingsStoreActions();
+    const [importerUrlError, setImporterUrlError] = useState(false);
 
     const options: SettingOption[] = [
+        {
+            control: (
+                <TextInput
+                    defaultValue={settings.importerUrl}
+                    error={importerUrlError ? t('setting.importerUrl', { context: 'error' }) : null}
+                    onBlur={(e) => {
+                        const importerUrl = e.currentTarget.value.trim();
+                        const isValid = !importerUrl || Boolean(parseImporterUrl(importerUrl));
+                        setImporterUrlError(!isValid);
+                        if (isValid) setSettings({ general: { importerUrl } });
+                    }}
+                    placeholder="https://player.example.com/online/"
+                    width={300}
+                />
+            ),
+            description: t('setting.importerUrl', { context: 'description' }),
+            isHidden: !isElectron(),
+            title: t('setting.importerUrl'),
+        },
         {
             control: (
                 <Switch

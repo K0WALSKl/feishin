@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router';
 
 import styles from './app-menu.module.css';
 
+import { useImporter } from '/@/renderer/features/importer/use-importer';
 import { UpdateAvailableButton } from '/@/renderer/features/settings/components/update-available-button';
 import { openSettingsModal } from '/@/renderer/features/settings/utils/open-settings-modal';
 import { ServerSelector } from '/@/renderer/features/sidebar/components/server-selector';
@@ -88,6 +89,7 @@ export const AppMenu = () => {
     const settings = useGeneralSettings();
     const currentServer = useCurrentServer();
     const { open: openCommandPalette } = useCommandPalette();
+    const { enabled: importerEnabled, open: openImporter } = useImporter();
 
     const handleBrowserDevTools = () => {
         browser?.devtools();
@@ -158,6 +160,17 @@ export const AppMenu = () => {
             label: t('page.appMenu.commandPalette'),
             onClick: openCommandPalette,
             type: 'item',
+        },
+        {
+            condition: importerEnabled,
+            id: 'importer',
+            item: {
+                icon: 'download',
+                label: t('importer.searchOnline'),
+                onClick: openImporter,
+                type: 'item',
+            },
+            type: 'conditional-item',
         },
         {
             id: 'divider-1',

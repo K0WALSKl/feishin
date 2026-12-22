@@ -11,6 +11,7 @@ import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from 'reac
 
 import i18n from '/@/i18n/i18n';
 import { WebAudioContext } from '/@/renderer/features/player/context/webaudio-context';
+import { useImporterHotkey } from '/@/renderer/features/importer/use-importer';
 import { useOfflineSync } from '/@/renderer/features/offline/offline-sync';
 import { useCheckForUpdates } from '/@/renderer/hooks/use-check-for-updates';
 import { useFullscreenAutoOpen } from '/@/renderer/hooks/use-fullscreen-auto-open';
@@ -117,6 +118,11 @@ const OfflineSyncEffect = () => {
     return null;
 };
 
+const ImporterHotkeyEffect = () => {
+    useImporterHotkey();
+    return null;
+};
+
 const AppEffects = () => (
     <>
         <SyncSettingsEffect />
@@ -130,6 +136,7 @@ const AppEffects = () => (
         <FullscreenAutoOpenEffect />
         <InputFocusEffect />
         <OfflineSyncEffect />
+        <ImporterHotkeyEffect />
     </>
 );
 
