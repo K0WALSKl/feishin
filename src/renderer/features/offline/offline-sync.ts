@@ -20,9 +20,11 @@ import {
     Playlist,
     PlaylistListSort,
     Song,
+    SongListSort,
     SortOrder,
 } from '/@/shared/types/domain-types';
 import {
+    needsOfflineDownload,
     OfflineCollection,
     offlineCollectionKey,
     OfflineCollectionType,
@@ -94,6 +96,7 @@ export const saveOfflineCollection = async (args: {
         coverUrl: args.withCover ? item.imageUrl : null,
         images: missingImages(serverId, item, type, songs),
         items: songs.map((song) => ({
+            size: song.size,
             songId: song.id,
             suffix: song.container,
             url: api.controller.getDownloadUrl({
@@ -114,8 +117,9 @@ const isSameOrder = (a: Song[], b: Song[]) =>
 // Brings a saved playlist in line with the server: downloads new songs, drops removed ones.
 const resyncPlaylist = async (c: OfflineCollection, songs: Song[]) => {
     const key = offlineCollectionKey(c);
-    const { files } = useOfflineStore.getState().manifest;
-    const isComplete = songs.every((s) => files[offlineSongKey(c.serverId, s.id)]);
+    const { manifest } = useOfflineStore.getState();
+    const { files } = manifest;
+    const isComplete = !songs.some((s) => needsOfflineDownload(manifest, c.serverId, s));
     if (c.item && isComplete && isSameOrder(c.songs, songs) && hasAllImages(c, songs)) return;
     if (syncing.has(key)) return;
 
@@ -153,8 +157,34 @@ const savedPlaylists = (serverId: string) =>
         (c) => c.type === 'playlist' && c.serverId === serverId,
     );
 
+// The songs of a saved album or song as the server has them now, or as saved if it can't tell.
+const currentSongs = async (c: OfflineCollection) => {
+    const apiClientProps = { serverId: c.serverId };
+    try {
+        if (c.type === 'song') {
+            const song = await api.controller.getSongDetail({
+                apiClientProps,
+                query: { id: c.id },
+            });
+            return song ? [song] : c.songs;
+        }
+        const res = await api.controller.getSongList({
+            apiClientProps,
+            query: {
+                albumIds: [c.id],
+                sortBy: SongListSort.ALBUM,
+                sortOrder: SortOrder.ASC,
+                startIndex: 0,
+            },
+        });
+        return res?.items.length ? res.items : c.songs;
+    } catch {
+        return c.songs;
+    }
+};
+
 // Fetching each saved playlist triggers a resync through the controller listener when it changed.
-// Other saved items only get missing cover art filled in.
+// Other saved items get files that changed on the server, and missing cover art.
 const syncAll = async (serverId: string) => {
     for (const c of savedPlaylists(serverId)) {
         await api.controller
@@ -163,15 +193,19 @@ const syncAll = async (serverId: string) => {
     }
 
     const others = Object.values(useOfflineStore.getState().manifest.collections).filter(
-        (c) => c.type !== 'playlist' && c.serverId === serverId && c.item && !hasAllImages(c),
+        (c) => c.type !== 'playlist' && c.serverId === serverId && c.item,
     );
     for (const c of others) {
+        const songs = await currentSongs(c);
+        const { manifest } = useOfflineStore.getState();
+        const isComplete = !songs.some((s) => needsOfflineDownload(manifest, serverId, s));
+        if (isComplete && hasAllImages(c)) continue;
         await saveOfflineCollection({
             item: c.item!,
             serverId,
-            songs: c.songs,
+            songs,
             type: c.type,
-        }).catch((error) => logger.warn('Offline cover backfill failed', { error, id: c.id }));
+        }).catch((error) => logger.warn('Offline item sync failed', { error, id: c.id }));
     }
 };
 

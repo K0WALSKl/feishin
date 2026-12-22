@@ -67,8 +67,26 @@ const exists = (file: string) =>
         () => false,
     );
 
+const setSize = (songKey: string, size: number) => {
+    manifest.sizes = { ...manifest.sizes, [songKey]: size };
+};
+
+// Whether a downloaded song is still the server's file (its size, when the server gives one)
+const isCurrent = async (songKey: string, rel: string, size: null | number) => {
+    const stat = await fs.stat(path.join(offlineRoot, rel)).catch(() => null);
+    if (!stat) return false;
+    if (!size || manifest.sizes?.[songKey] === size) return true;
+    // Downloaded before sizes were recorded
+    if (manifest.sizes?.[songKey] === undefined && stat.size === size) {
+        setSize(songKey, size);
+        return true;
+    }
+    return false;
+};
+
 const downloadTo = async (url: string, dest: string, headers?: Record<string, string>) => {
-    const res = await net.fetch(url, { headers });
+    // A file replaced on the server keeps its url: the HTTP cache would return the old one
+    const res = await net.fetch(url, { cache: 'no-store', headers });
     if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
     await fs.mkdir(path.dirname(dest), { recursive: true });
     const part = `${dest}.part`;
@@ -102,6 +120,7 @@ const pruneFiles = async () => {
     for (const [songKey, rel] of Object.entries(manifest.files)) {
         if (used.has(songKey) || pending.has(songKey)) continue;
         delete manifest.files[songKey];
+        delete manifest.sizes?.[songKey];
         await fs.rm(path.join(offlineRoot, rel), { force: true });
     }
 };
@@ -162,7 +181,7 @@ ipcMain.handle('offline-save-collection', async (_event, req: OfflineSaveRequest
         for (const item of req.items) {
             const songKey = offlineSongKey(collection.serverId, item.songId);
             const existing = manifest.files[songKey];
-            if (existing && (await exists(path.join(offlineRoot, existing)))) {
+            if (existing && (await isCurrent(songKey, existing, item.size))) {
                 done++;
                 send(done, failed);
                 continue;
@@ -173,6 +192,11 @@ ipcMain.handle('offline-save-collection', async (_event, req: OfflineSaveRequest
             try {
                 await downloadTo(item.url, path.join(offlineRoot, rel));
                 manifest.files[songKey] = rel;
+                if (item.size) setSize(songKey, item.size);
+                // The file changed format: its old copy has another extension
+                if (existing && existing !== rel) {
+                    await fs.rm(path.join(offlineRoot, existing), { force: true });
+                }
                 done++;
             } catch (error) {
                 failed++;
