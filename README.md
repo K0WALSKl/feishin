@@ -6,6 +6,10 @@ To update after a rebuild:
 docker build -f Dockerfile.linux --output type=local,dest=./dist-linux .
 cp dist-linux/Feishin-linux-x86_64.AppImage ~/Applications/Feishin.AppImage
 
+To build the Windows installer (from Linux, or from Windows with Docker Desktop):
+docker build -f Dockerfile.windows --output type=local,dest=./dist-windows .
+Then run the .exe from dist-windows on the Windows machine.
+
 <details>
 <summary>Original README</summary>
 

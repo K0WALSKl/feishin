@@ -1,0 +1,15 @@
+# Cross-builds the Windows x64 installer (NSIS, via wine) from Linux and exports it to the host.
+#   docker build -f Dockerfile.windows --output type=local,dest=./dist-windows .
+FROM electronuserland/builder:wine AS build
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@11.5.2 --activate
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm run build
+# Keeps the Windows Electron and NSIS downloads between builds
+RUN --mount=type=cache,target=/root/.cache/electron --mount=type=cache,target=/root/.cache/electron-builder \
+    pnpm exec electron-builder --win nsis --x64 --publish never
+
+FROM scratch
+COPY --from=build /app/dist/*.exe /

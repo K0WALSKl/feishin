@@ -9,3 +9,4 @@ release
 .scratch
 tsconfig.*.tsbuildinfo
 dist-linux
+dist-windows

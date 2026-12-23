@@ -4,4 +4,5 @@ docker-compose.*
 .git
 dist
 dist-linux
+dist-windows
 out
